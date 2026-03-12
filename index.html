@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexAnalytix | Premium Competitor Intelligence</title>
+    <meta name="description" content="Deep-dive competitive analysis for UX, CX, Funnels and Marketing performance.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="index.css">
+</head>
+<body class="dark-theme">
+    <div id="app">
+        <!-- Navigation -->
+        <nav class="glass-nav">
+            <div class="logo">Nex<span>Analytix</span></div>
+            <div class="nav-links">
+                <button class="nav-btn active" data-view="home">Analyzer</button>
+                <button class="nav-btn" data-view="dashboard">Dashboard</button>
+                <button class="nav-btn" data-view="settings">Settings</button>
+            </div>
+        </nav>
+
+        <main id="main-content">
+            <!-- Home / Input View -->
+            <section id="view-home" class="view active">
+                <div class="hero">
+                    <h1 class="fade-in">Strategic <span>Intelligence</span> Redefined</h1>
+                    <p class="subtitle fade-in">Compare UX, CX, Funnels, and Marketing strategies with AI-driven deep analysis.</p>
+                </div>
+
+                <div class="analysis-box glass-card fade-in">
+                    <div class="input-group">
+                        <label>Your Website</label>
+                        <input type="url" id="source-url" placeholder="https://yourbrand.com" class="glass-input">
+                    </div>
+                    <div class="input-group">
+                        <label>Competitors (Space separated)</label>
+                        <textarea id="competitor-urls" placeholder="https://competitor1.com https://competitor2.com" class="glass-input"></textarea>
+                    </div>
+                    <button id="start-analysis" class="btn-primary">Initialize Deep Scan</button>
+                </div>
+            </section>
+
+            <!-- Dashboard View -->
+            <section id="view-dashboard" class="view">
+                <div class="dashboard-header">
+                    <h2>Comparative Intelligence Hub</h2>
+                    <div class="tabs">
+                        <button class="tab-btn active" data-tab="overview">Overview</button>
+                        <button class="tab-btn" data-tab="ux">UX Analysis</button>
+                        <button class="tab-btn" data-tab="cx">CX Metrics</button>
+                        <button class="tab-btn" data-tab="funnel">Funnel Sync</button>
+                        <button class="tab-btn" data-tab="marketing">Marketing</button>
+                    </div>
+                </div>
+                <div id="dashboard-results" class="results-grid">
+                    <!-- Dynamic Content -->
+                    <div class="loading-state">
+                        <div class="spinner"></div>
+                        <p>Analyzing architectures and performance vectors...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings View -->
+            <section id="view-settings" class="view">
+                <div class="settings-container glass-card">
+                    <h3>API Configuration</h3>
+                    <p>Configure your AI provider to enable deep-dive intelligence.</p>
+                    <div class="input-group">
+                        <label>AI Provider Endpoint</label>
+                        <input type="text" id="api-endpoint" placeholder="https://api.openai.com/v1/chat/completions" class="glass-input">
+                    </div>
+                    <div class="input-group">
+                        <label>API Key</label>
+                        <input type="password" id="api-key" placeholder="sk-..." class="glass-input">
+                    </div>
+                    <button id="save-settings" class="btn-secondary">Save Configuration</button>
+                </div>
+            </section>
+        </main>
+
+        <!-- Notification Toast -->
+        <div id="toast" class="toast hidden"></div>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
