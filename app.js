@@ -50,23 +50,66 @@ document.addEventListener('DOMContentLoaded', () => {
         switchView('dashboard');
         renderLoading();
 
-        // Simulate API delay or call user-provided API
         try {
             if (state.config.apiKey) {
-                // Real API call logic would go here
-                // For now, let's wait 3s and use high-quality mock data
-                await new Promise(r => setTimeout(r, 3000));
+                state.analysis = await fetchAIAnalysis(sourceUrl, competitorUrls);
             } else {
+                // Fallback to mock data with a warning
                 await new Promise(r => setTimeout(r, 2000));
+                state.analysis = generateMockData(sourceUrl, competitorUrls);
+                showToast('Using mock data. Configure API Key for real results.', 5000);
             }
-            
-            state.analysis = generateMockData(sourceUrl, competitorUrls);
             renderResults('overview');
         } catch (error) {
-            showToast('Analysis failed. Check your API settings.');
+            console.error(error);
+            showToast('Analysis failed. Check your API settings or network.');
             renderEmptyDashboard();
         } finally {
             state.isAnalyzing = false;
+        }
+    }
+
+    async function fetchAIAnalysis(source, competitors) {
+        const prompt = `Analyze these websites for competitive intelligence (UX, CX, Funnel, Marketing):
+Source: ${source}
+Competitors: ${competitors.join(', ')}
+
+Provide a detailed analysis for EACH brand in this exact JSON format (NO extra text):
+[
+  {
+    "name": "Brand Name",
+    "url": "URL",
+    "ux": { "score": 85, "pros": ["bullet point 1", "bullet point 2"], "cons": ["bullet point 1"] },
+    "cx": { "score": 80, "nps_proxy": "High/Med/Low", "strategy": "A concise description of customer experience strategy" },
+    "funnel": { "steps": ["Landing", "Pricing", "Checkout"], "dropoff": "25%", "strength": "Key funnel strength" },
+    "marketing": { "traffic": "Estimated Monthly Volume", "channels": ["Channel 1 (40%)", "Channel 2 (30%)"], "ad_spend": "Estimated Ad Spend" }
+  }
+]`;
+
+        const response = await fetch(state.config.endpoint, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${state.config.apiKey}`
+            },
+            body: JSON.stringify({
+                model: 'gpt-4o',
+                messages: [{ role: 'user', content: prompt }],
+                response_format: { type: "json_object" }
+            })
+        });
+
+        if (!response.ok) throw new Error('API request failed');
+        const data = await response.json();
+        const content = data.choices[0].message.content;
+        
+        // Handle various API return formats (OpenAI returns JSON directly if response_format is set)
+        try {
+            const parsed = JSON.parse(content);
+            return Array.isArray(parsed) ? parsed : (parsed.analysis || parsed.data || [parsed]);
+        } catch (e) {
+            const jsonMatch = content.match(/\[[\s\S]*\]/);
+            return JSON.parse(jsonMatch ? jsonMatch[0] : content);
         }
     }
 
