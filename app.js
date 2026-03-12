@@ -70,21 +70,29 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function fetchAIAnalysis(source, competitors) {
-        const prompt = `Analyze these websites for competitive intelligence (UX, CX, Funnel, Marketing):
-Source: ${source}
-Competitors: ${competitors.join(', ')}
+        const allBrands = [source, ...competitors];
+        const prompt = `You are a world-class Startup & SaaS Strategist. 
+Analyze the following websites across UX, CX, Funnel, and Marketing performance:
+${allBrands.map((url, i) => `${i === 0 ? 'SOURCE' : 'COMPETITOR'}: ${url}`).join('\n')}
 
-Provide a detailed analysis for EACH brand in this exact JSON format (NO extra text):
-[
-  {
-    "name": "Brand Name",
-    "url": "URL",
-    "ux": { "score": 85, "pros": ["bullet point 1", "bullet point 2"], "cons": ["bullet point 1"] },
-    "cx": { "score": 80, "nps_proxy": "High/Med/Low", "strategy": "A concise description of customer experience strategy" },
-    "funnel": { "steps": ["Landing", "Pricing", "Checkout"], "dropoff": "25%", "strength": "Key funnel strength" },
-    "marketing": { "traffic": "Estimated Monthly Volume", "channels": ["Channel 1 (40%)", "Channel 2 (30%)"], "ad_spend": "Estimated Ad Spend" }
-  }
-]`;
+INSTRUCTIONS:
+1. You MUST provide a separate analysis object for EVERY URL listed above. 
+2. Be critical and specific. Do not use generic praise.
+3. For UX: provide a numeric score (0-100) and specific pros/cons.
+4. For Funnel: identify specific landing, pricing, and checkout patterns.
+5. Provide the output in this EXACT JSON structure:
+{
+  "analyses": [
+    {
+      "name": "Brand Name",
+      "url": "URL",
+      "ux": { "score": 85, "pros": ["item 1", "item 2"], "cons": ["item 1"] },
+      "cx": { "score": 80, "nps_proxy": "High/Med/Low", "strategy": "Concise cx strategy description" },
+      "funnel": { "steps": ["Landing", "Pricing", "Checkout"], "dropoff": "25%", "strength": "Key funnel strength" },
+      "marketing": { "traffic": "Est. volume", "channels": ["SEO (40%)", "Ads (30%)"], "ad_spend": "Est. Spend" }
+    }
+  ]
+}`;
 
         const response = await fetch(state.config.endpoint, {
             method: 'POST',
