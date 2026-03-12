@@ -111,13 +111,21 @@ INSTRUCTIONS:
         const data = await response.json();
         const content = data.choices[0].message.content;
         
-        // Handle various API return formats (OpenAI returns JSON directly if response_format is set)
+        // Handle various API return formats
         try {
             const parsed = JSON.parse(content);
-            return Array.isArray(parsed) ? parsed : (parsed.analysis || parsed.data || [parsed]);
+            // Check for common wrapper keys (analyses, analysis, data)
+            if (parsed.analyses && Array.isArray(parsed.analyses)) return parsed.analyses;
+            if (parsed.analysis && Array.isArray(parsed.analysis)) return parsed.analysis;
+            if (parsed.data && Array.isArray(parsed.data)) return parsed.data;
+            if (Array.isArray(parsed)) return parsed;
+            
+            return [parsed]; // Fallback as a single-element array
         } catch (e) {
+            console.warn('Primary JSON parse failed, attempting regex extraction', e);
             const jsonMatch = content.match(/\[[\s\S]*\]/);
-            return JSON.parse(jsonMatch ? jsonMatch[0] : content);
+            if (jsonMatch) return JSON.parse(jsonMatch[0]);
+            throw new Error('Could not parse AI response as JSON');
         }
     }
 
