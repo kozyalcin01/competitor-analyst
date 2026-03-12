@@ -53,13 +53,20 @@
                         <button class="tab-btn" data-tab="cx">CX Metrics</button>
                         <button class="tab-btn" data-tab="funnel">Funnel Sync</button>
                         <button class="tab-btn" data-tab="marketing">Marketing</button>
+                        <button class="tab-btn" data-tab="roadmap" style="color: var(--accent); border: 1px solid var(--accent)">Fix Roadmap</button>
                     </div>
                 </div>
                 <div id="dashboard-results" class="results-grid">
-                    <!-- Dynamic Content -->
-                    <div class="loading-state">
-                        <div class="spinner"></div>
-                        <p>Analyzing architectures and performance vectors...</p>
+                    <!-- Cards will render here -->
+                </div>
+                
+                <div id="action-roadmap" class="roadmap-container glass-card hidden">
+                    <div class="roadmap-header">
+                        <h3>Diagnostic Action Roadmap</h3>
+                        <p>Strategic sequence to outperform competitors and fix conversion leaks.</p>
+                    </div>
+                    <div id="roadmap-items" class="roadmap-grid">
+                        <!-- Action items will render here -->
                     </div>
                 </div>
             </section>

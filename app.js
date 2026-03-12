@@ -52,11 +52,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             if (state.config.apiKey) {
-                state.analysis = await fetchAIAnalysis(sourceUrl, competitorUrls);
+                const results = await fetchAIAnalysis(sourceUrl, competitorUrls);
+                state.analysis = results.analysis;
+                state.roadmap = results.roadmap;
             } else {
-                // Fallback to mock data with a warning
+                // Fallback to mock data
                 await new Promise(r => setTimeout(r, 2000));
                 state.analysis = generateMockData(sourceUrl, competitorUrls);
+                state.roadmap = [
+                    { task: 'Add real API key for expert diagnosis', priority: 'HIGH', impact: '100% Insight Boost', reason: 'Mock data is placeholder' }
+                ];
                 showToast('Using mock data. Configure API Key for real results.', 5000);
             }
             renderResults('overview');
@@ -71,25 +76,36 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function fetchAIAnalysis(source, competitors) {
         const allBrands = [source, ...competitors];
-        const prompt = `You are a world-class Startup & SaaS Strategist. 
-Analyze the following websites across UX, CX, Funnel, and Marketing performance:
-${allBrands.map((url, i) => `${i === 0 ? 'SOURCE' : 'COMPETITOR'}: ${url}`).join('\n')}
+        const prompt = `You are a world-class SaaS Strategy Consultant & Growth Engineer. 
+Analyze the following websites using frameworks like JTBD (Jobs-to-be-Done) for UX and AARRR metrics for Funnels.
 
-INSTRUCTIONS:
-1. You MUST provide a separate analysis object for EVERY URL listed above. 
-2. Be critical and specific. Do not use generic praise.
-3. For UX: provide a numeric score (0-100) and specific pros/cons.
-4. For Funnel: identify specific landing, pricing, and checkout patterns.
-5. Provide the output in this EXACT JSON structure:
+WEBSITES TO ANALYZE:
+${allBrands.map((url, i) => `${i === 0 ? 'SOURCE (YOUR CLIENT)' : 'COMPETITOR'}: ${url}`).join('\n')}
+
+DIAGNOSTIC REQUIREMENTS:
+1. EVIDENCE-BASED UX: For each brand, identify specific UI elements or copy that helps or hurts conversion.
+2. FUNNEL FRICTION: Pinpoint exact steps where users might drop off based on standard SaaS flows.
+3. MARKETING EDGE: Estimate their primary growth handle (SEO, Paid, Viral, etc.).
+4. ACTIONABLE ROADMAP (ONLY FOR SOURCE): Provide 3-5 specific, high-impact tasks to fix leaks and outperform competitors.
+
+Provide the output in this EXACT JSON structure:
 {
   "analyses": [
     {
       "name": "Brand Name",
       "url": "URL",
-      "ux": { "score": 85, "pros": ["item 1", "item 2"], "cons": ["item 1"] },
-      "cx": { "score": 80, "nps_proxy": "High/Med/Low", "strategy": "Concise cx strategy description" },
-      "funnel": { "steps": ["Landing", "Pricing", "Checkout"], "dropoff": "25%", "strength": "Key funnel strength" },
-      "marketing": { "traffic": "Est. volume", "channels": ["SEO (40%)", "Ads (30%)"], "ad_spend": "Est. Spend" }
+      "ux": { "score": 85, "pros": ["Evidence 1", "Evidence 2"], "cons": ["Evidence 1"] },
+      "cx": { "score": 80, "nps_proxy": "High/Med/Low", "strategy": "Explain their psychological hook" },
+      "funnel": { "steps": ["Landing", "Pricing", "Checkout"], "dropoff": "25%", "strength": "Evidence-based strength" },
+      "marketing": { "traffic": "Est. vol", "channels": ["SEO (40%)", "Ads (30%)"], "ad_spend": "Est. Spend" }
+    }
+  ],
+  "roadmap": [
+    {
+      "task": "Specific fix/improvement",
+      "priority": "HIGH/MID/LOW",
+      "impact": "Expected % improvement in conversion/growth",
+      "reason": "Why this beats the competitor's approach"
     }
   ]
 }`;
@@ -114,18 +130,20 @@ INSTRUCTIONS:
         // Handle various API return formats
         try {
             const parsed = JSON.parse(content);
-            // Check for common wrapper keys (analyses, analysis, data)
-            if (parsed.analyses && Array.isArray(parsed.analyses)) return parsed.analyses;
-            if (parsed.analysis && Array.isArray(parsed.analysis)) return parsed.analysis;
-            if (parsed.data && Array.isArray(parsed.data)) return parsed.data;
-            if (Array.isArray(parsed)) return parsed;
+            const results = {};
             
-            return [parsed]; // Fallback as a single-element array
+            // Extract analyses
+            if (parsed.analyses) results.analysis = parsed.analyses;
+            else if (parsed.analysis) results.analysis = parsed.analysis;
+            else if (Array.isArray(parsed)) results.analysis = parsed;
+            
+            // Extract roadmap
+            if (parsed.roadmap) results.roadmap = parsed.roadmap;
+            
+            return results;
         } catch (e) {
-            console.warn('Primary JSON parse failed, attempting regex extraction', e);
-            const jsonMatch = content.match(/\[[\s\S]*\]/);
-            if (jsonMatch) return JSON.parse(jsonMatch[0]);
-            throw new Error('Could not parse AI response as JSON');
+            console.warn('JSON parsing error', e);
+            throw new Error('AI Response structure invalid');
         }
     }
 
@@ -181,6 +199,16 @@ INSTRUCTIONS:
     function renderResults(category) {
         if (!state.analysis) return;
         
+        // Toggle roadmap visibility
+        const roadmapContainer = document.getElementById('action-roadmap');
+        roadmapContainer.classList.toggle('hidden', category !== 'roadmap');
+        resultsContainer.classList.toggle('hidden', category === 'roadmap');
+
+        if (category === 'roadmap') {
+            renderRoadmap();
+            return;
+        }
+
         resultsContainer.innerHTML = '';
         state.analysis.forEach(data => {
             const card = document.createElement('div');
@@ -257,6 +285,25 @@ INSTRUCTIONS:
 
             card.innerHTML = content;
             resultsContainer.appendChild(card);
+        });
+    }
+
+    function renderRoadmap() {
+        const roadmapItems = document.getElementById('roadmap-items');
+        roadmapItems.innerHTML = '';
+        
+        if (!state.roadmap) return;
+
+        state.roadmap.forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'roadmap-item';
+            div.innerHTML = `
+                <span class="priority-badge priority-${item.priority.toLowerCase()}">${item.priority}</span>
+                <h4 style="margin-bottom: 0.5rem">${item.task}</h4>
+                <p style="font-size: 0.9rem; color: var(--text-muted)">${item.reason}</p>
+                <div class="roadmap-impact">Target ROI: ${item.impact}</div>
+            `;
+            roadmapItems.appendChild(div);
         });
     }
 
