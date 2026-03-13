@@ -240,7 +240,23 @@ document.addEventListener('DOMContentLoaded', () => {
             cx: detectCXSignals(doc, html),
             funnel: detectFunnelElements(doc, html),
             marketing: detectMarketingTools(html),
+            messaging: detectMessaging(doc, html),
             meta: extractMetaInfo(doc)
+        };
+    }
+
+    // ─── Mesajlaşma ve Dil Analizi ──────────────────
+    function detectMessaging(doc, html) {
+        const h1 = doc.querySelector('h1')?.textContent?.trim() || '';
+        const h2s = Array.from(document.querySelectorAll('h2')).slice(0, 3).map(h => h.textContent?.trim()).filter(t => t);
+        
+        // Ana metin bloklarından örnek al (ilk 600 karakter)
+        const bodyContent = doc.body?.textContent?.replace(/\s+/g, ' ').trim().slice(0, 600) || '';
+
+        return {
+            h1,
+            h2s,
+            contentPreview: bodyContent
         };
     }
 
@@ -671,16 +687,17 @@ document.addEventListener('DOMContentLoaded', () => {
             marketing: d.htmlAnalysis?.marketing ? {
                 detectedTools: d.htmlAnalysis.marketing.detectedTools,
                 totalTools: d.htmlAnalysis.marketing.totalTools
-            } : 'veri alınamadı'
+            } : 'veri alınamadı',
+            messaging: d.htmlAnalysis?.messaging || 'veri alınamadı'
         }));
 
-        const prompt = `Sen dünya çapında bir SaaS Strateji Danışmanısın. Aşağıda GERÇEK VERİLER (Google PageSpeed Insights + HTML tarama sonuçları) var. Bu verilere dayanarak YALNIZCA kanıta dayalı yorumlar yap.
+        const prompt = `Sen dünya çapında bir SaaS Strateji Danışmanısın. Aşağıda GERÇEK VERİLER (Google PageSpeed Insights + HTML tarama sonuçları + Mesajlaşma Örnekleri) var. Bu verilere dayanarak YALNIZCA kanıta dayalı yorumlar yap.
 
 VERİ KAYNAKLARI:
-- UX Puanları: Google Lighthouse (PageSpeed Insights API) — gerçek ölçüm
-- CX Sinyalleri: HTML içinde tespit edilen chat widget, sosyal kanıt, güven rozetleri
-- Huni Elemanları: HTML içinde tespit edilen formlar, CTA'lar, sayfa yapısı
-- Pazarlama Araçları: HTML içinde tespit edilen analitik/reklam scriptleri
+- UX Puanları: Google Lighthouse (PageSpeed Insights API)
+- CX Sinyalleri: HTML içinde tespit edilen chat, güven rozetleri vb.
+- Pazarlama Araçları: Tespit edilen script'ler
+- Mesajlaşma: Sitedeki H1, H2 başlıkları ve ana metin örnekleri
 
 TOPLANAN GERÇEK VERİLER:
 ${JSON.stringify(dataForAI, null, 2)}
@@ -688,9 +705,10 @@ ${JSON.stringify(dataForAI, null, 2)}
 İlk site (index 0) MÜŞTERİ'nin sitesi, diğerleri RAKİP.
 
 GÖREV:
-1. STRATEJİK SWOT ANALİZİ: Her site için toplanan verilere dayalı kapsamlı bir SWOT (Güçlü Yönler, Zayıf Yönler, Fırsatlar, Tehditler) matrisi oluştur.
-2. REKABETÇİ BOŞLUK ANALİZİ: Müşterinin sitesinin rakiplerine göre hangi kritik özelliklerde veya stratejilerde eksik kaldığını tespit et.
-3. PROFESYONEL YOL HARİTASI (SADECE MÜŞTERİ): Müşterinin sitesini rakiplerin önüne geçirecek, ROI (Yatırım Getirisi) odaklı 3-5 aksiyon maddesi üret. Her maddeyi "Zorluk" (Effort) ve "Etki" (Impact) bazında etiketle.
+1. STRATEJİK SWOT ANALİZİ: Her site için veriye dayalı SWOT matrisi oluştur.
+2. REKABETÇİ BOŞLUK ANALİZİ: Müşteri sitesinin rakiplere göre eksiklerini tespit et.
+3. KOPYALAMA VE PERSONA ANALİZİ: Her sitenin hangi kullanıcı profilini hedeflediğini (Persona), dilin ne kadar karmaşık olduğunu (Clarity) ve markanın tonunu (Tone) analiz et.
+4. PROFESYONEL YOL HARİTASI (SADECE MÜŞTERİ): ROI odaklı 3-5 aksiyon maddesi üret.
 
 JSON FORMATI:
 {
@@ -698,27 +716,17 @@ JSON FORMATI:
     {
       "url": "site URL",
       "summary": "2-3 cümle stratejik özet",
-      "swot": {
-        "strengths": ["Güçlü yön 1 (veriye dayalı)"],
-        "weaknesses": ["Zayıf yön 1 (veriye dayalı)"],
-        "opportunities": ["Fırsat 1 (pazar/rakip açığı)"],
-        "threats": ["Tehdit 1 (rakip üstünlüğü)"]
-      },
-      "gap_analysis": [
-        { "area": "Alan (Örn: Mobil Perf)", "comparison": "Rakip X bu alanda %20 daha hızlı", "fix": "Çözüm önerisi" }
-      ]
+      "swot": { ... },
+      "gap_analysis": [ ... ],
+      "copy_analysis": {
+        "target_persona": "Hedef kitle tanımı (Örn: Kurumsal IT Yöneticileri)",
+        "clarity_score": 0-100 (100 = çok net),
+        "tone": "Marka tonu (Örn: Profesyonel, Teknik, Güven verici)",
+        "messaging_critique": "Kısaca mesajın etkinliği hakkında kritik"
+      }
     }
   ],
-  "roadmap": [
-    {
-      "task": "Spesifik görev",
-      "priority": "HIGH/MID/LOW",
-      "effort": "LOW/MED/HIGH",
-      "roi": "REVENUE/GROWTH/PERFORMANCE",
-      "impact": "Tahmini getiri ve neden",
-      "evidence": "Bu önerinin dayandığı gerçek veri"
-    }
-  ]
+  "roadmap": [ ... ]
 }`;
 
         const provider = state.config.provider || 'openai';
@@ -800,14 +808,17 @@ JSON FORMATI:
 
         const roadmapContainer = document.getElementById('action-roadmap');
         const strategyView = document.getElementById('view-strategy');
+        const copyView = document.getElementById('view-copy');
         
         // Hide/Show correct view containers
         roadmapContainer.classList.toggle('hidden', category !== 'roadmap');
         strategyView.classList.toggle('hidden', category !== 'strategy');
-        resultsContainer.classList.toggle('hidden', category === 'roadmap' || category === 'strategy');
+        copyView.classList.toggle('hidden', category !== 'copy');
+        resultsContainer.classList.toggle('hidden', category === 'roadmap' || category === 'strategy' || category === 'copy');
 
         if (category === 'roadmap') { renderRoadmap(); return; }
         if (category === 'strategy') { renderStrategy(); return; }
+        if (category === 'copy') { renderCopyAnalysis(); return; }
         if (category === 'compare') { renderComparisonTable(); return; }
 
         resultsContainer.innerHTML = '';
@@ -1113,6 +1124,70 @@ JSON FORMATI:
                 </table>
             </div>
         `;
+    }
+
+    function renderCopyAnalysis() {
+        const copyContent = document.getElementById('copy-content');
+        if (!copyContent) return;
+        copyContent.innerHTML = '';
+
+        if (!state.analysis || state.analysis.length === 0) {
+            copyContent.innerHTML = '<div class="empty-state"><p>Dil analizi verisi bulunamadı.</p></div>';
+            return;
+        }
+
+        state.analysis.forEach((data, idx) => {
+            const isSource = idx === 0;
+            const interp = data.aiInterpretation;
+            if (!interp || !interp.copy_analysis) return;
+
+            const card = document.createElement('div');
+            card.className = `analysis-card glass-card ${isSource ? 'source-card' : ''}`;
+            
+            const copy = interp.copy_analysis;
+            
+            card.innerHTML = `
+                <div class="card-header">
+                    <div class="score-badge" style="background: rgba(96, 165, 250, 0.2); color: #60a5fa;">
+                        ${isSource ? '🎯 SİZİN MARKA' : 'RAKİP'}
+                    </div>
+                    <span class="brand-name">${data.name.toUpperCase()}</span>
+                </div>
+                
+                <div class="persona-badge">
+                    <i class="fas fa-user-tag"></i> ${copy.target_persona}
+                </div>
+
+                <div class="clarity-container">
+                    <div class="clarity-header">
+                        <span>Anlaşılırlık Skoru</span>
+                        <span>%${copy.clarity_score}</span>
+                    </div>
+                    <div class="clarity-bar-bg">
+                        <div class="clarity-bar-fill" style="width: ${copy.clarity_score}%"></div>
+                    </div>
+                </div>
+
+                <div style="display: grid; gap: 1rem; margin-top: 1.5rem;">
+                    <div class="tone-box">
+                        <span class="tone-label">MARKA TONU</span>
+                        <div style="font-weight: 600; color: #60a5fa;">${copy.tone}</div>
+                    </div>
+                    <div class="tone-box">
+                        <span class="tone-label">MESAJ ANALİZİ</span>
+                        <div style="font-size: 0.85rem; color: var(--text-muted);">${copy.messaging_critique}</div>
+                    </div>
+                </div>
+
+                ${data.htmlAnalysis?.messaging?.h1 ? `
+                    <div style="margin-top: 1.5rem; padding: 1rem; background: rgba(0,0,0,0.2); border-radius: 8px;">
+                        <span class="tone-label">ANA BAŞLIK (H1)</span>
+                        <div style="font-size: 0.9rem; font-weight: 300;">"${data.htmlAnalysis.messaging.h1}"</div>
+                    </div>
+                ` : ''}
+            `;
+            copyContent.appendChild(card);
+        });
     }
 
     function renderStrategy() {
