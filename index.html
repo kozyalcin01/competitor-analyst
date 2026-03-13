@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NexAnalytix | Premium Competitor Intelligence</title>
-    <meta name="description" content="Deep-dive competitive analysis for UX, CX, Funnels and Marketing performance.">
+    <title>NexAnalytix | Rakip İstihbarat Platformu</title>
+    <meta name="description" content="UX, CX, Dönüşüm Hunisi ve Pazarlama performansı için derinlemesine rekabet analizi.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
@@ -12,84 +13,196 @@
 </head>
 <body class="dark-theme">
     <div id="app">
-        <!-- Navigation -->
+        <!-- Navigasyon -->
         <nav class="glass-nav">
             <div class="logo">Nex<span>Analytix</span></div>
             <div class="nav-links">
-                <button class="nav-btn active" data-view="home">Analyzer</button>
-                <button class="nav-btn" data-view="dashboard">Dashboard</button>
-                <button class="nav-btn" data-view="settings">Settings</button>
+                <button class="nav-btn active" data-view="home">Analizci</button>
+                <button class="nav-btn" data-view="dashboard">Pano</button>
+                <button class="nav-btn" data-view="history">Geçmiş</button>
+                <button class="nav-btn" data-view="settings">Ayarlar</button>
             </div>
+            <button class="mobile-menu-btn" id="mobile-menu-toggle" aria-label="Menü">☰</button>
         </nav>
 
         <main id="main-content">
-            <!-- Home / Input View -->
+            <!-- Ana Sayfa / Giriş -->
             <section id="view-home" class="view active">
                 <div class="hero">
-                    <h1 class="fade-in">Strategic <span>Intelligence</span> Redefined</h1>
-                    <p class="subtitle fade-in">Compare UX, CX, Funnels, and Marketing strategies with AI-driven deep analysis.</p>
+                    <h1 class="fade-in">Stratejik <span>İstihbarat</span> Yeniden Tanımlandı</h1>
+                    <p class="subtitle fade-in">UX, CX, Dönüşüm Hunisi ve Pazarlama stratejilerini yapay zeka destekli derin analizle karşılaştırın.</p>
                 </div>
 
                 <div class="analysis-box glass-card fade-in">
                     <div class="input-group">
-                        <label>Your Website</label>
-                        <input type="url" id="source-url" placeholder="https://yourbrand.com" class="glass-input">
+                        <label>Siteniz</label>
+                        <input type="url" id="source-url" placeholder="https://sizinmarka.com" class="glass-input">
+                        <span class="input-hint">Şirketinizin ana alan adını girin</span>
                     </div>
                     <div class="input-group">
-                        <label>Competitors (Space separated)</label>
-                        <textarea id="competitor-urls" placeholder="https://competitor1.com https://competitor2.com" class="glass-input"></textarea>
+                        <label>Rakipler <span class="competitor-count" id="competitor-count">0 eklendi</span></label>
+                        <textarea id="competitor-urls" placeholder="https://rakip1.com https://rakip2.com" class="glass-input"></textarea>
+                        <span class="input-hint">Birden fazla URL'yi boşlukla ayırın (maks. 5)</span>
                     </div>
-                    <button id="start-analysis" class="btn-primary">Initialize Deep Scan</button>
+                    <button id="start-analysis" class="btn-primary">
+                        <span class="btn-text">Derin Taramayı Başlat</span>
+                        <span class="btn-loading hidden">
+                            <span class="btn-spinner"></span> Analiz ediliyor...
+                        </span>
+                    </button>
+                </div>
+
+                <!-- Ölçüm Metodolojisi Bilgi Bölümü -->
+                <div class="info-section">
+                    <h3>Ölçümlerimiz Nasıl Yapılıyor?</h3>
+                    <div class="info-grid">
+                        <div class="info-card">
+                            <div class="info-card-icon">🎨</div>
+                            <h4>UX Performans Analizi</h4>
+                            <p><strong>Kaynak: Google PageSpeed Insights (Lighthouse) API</strong> — Siteniz Google'ın resmi Lighthouse motoru tarafından taranır. Performans, Erişilebilirlik, SEO ve En İyi Uygulamalar kategorilerinde 0-100 arası gerçek puanlar döner. Core Web Vitals (LCP, CLS, TBT, FCP) gerçek ölçüm sonuçlarıdır. Tahmin yoktur.</p>
+                            <span class="info-tag">Google Lighthouse API</span>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-card-icon">💬</div>
+                            <h4>CX (Müşteri Deneyimi) Sinyalleri</h4>
+                            <p><strong>Kaynak: Doğrudan HTML Tarama</strong> — Sitenin HTML kodu çekilerek canlı chat widget'ları (Intercom, Zendesk, Tawk.to vb.), sosyal kanıt öğeleri (müşteri yorumları, logo duvarı, kullanıcı sayısı), güven sinyalleri (garanti, sertifika, KVKK) ve iletişim kanalları (e-posta, telefon, form) tespit edilir. Her öğe "var/yok" olarak raporlanır — puan tahmini yapılmaz.</p>
+                            <span class="info-tag">HTML Pattern Tespiti</span>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-card-icon">🔄</div>
+                            <h4>Huni Elemanları Tespiti</h4>
+                            <p><strong>Kaynak: Doğrudan HTML Tarama</strong> — Sitedeki formlar (kayıt, giriş, iletişim, bülten), CTA butonları (metin içerikleriyle), sayfa bağlantıları (fiyatlandırma, demo, kayıt) ve e-ticaret sinyalleri (sepet, ödeme) gerçek HTML içeriğinden tespit edilir. Drop-off oranı tahmini YAPILMAZ — yalnızca var olan elemanlar raporlanır.</p>
+                            <span class="info-tag">Sayfa Yapısı Analizi</span>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-card-icon">📈</div>
+                            <h4>Pazarlama Araç Tespiti</h4>
+                            <p><strong>Kaynak: Script & Tag Tespiti</strong> — Sitedeki JavaScript kodları ve meta etiketleri taranarak yüklü analitik araçları (GA4, Hotjar, Clarity), reklam pikselleri (Meta Pixel, Google Ads, LinkedIn), otomasyon araçları (HubSpot, Mailchimp), SEO etiketleri (Schema.org, Open Graph) ve kullanılan platform (WordPress, Shopify, Next.js) tespit edilir. Trafik hacmi veya reklam harcaması tahmini YAPILMAZ.</p>
+                            <span class="info-tag">50+ Araç Veritabanı</span>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-card-icon">🗺️</div>
+                            <h4>Aksiyon Yol Haritası</h4>
+                            <p><strong>Kaynak: AI Yorumu (gerçek veriler üzerinde)</strong> — Yukarıdaki gerçek veri toplama adımlarından elde edilen tüm bulgular yapay zekaya gönderilir. AI, yalnızca toplanan kanıtlara dayalı olarak 3-5 iyileştirme önerisi üretir. Her önerinin hangi gerçek veriye dayandığı belirtilir. API anahtarı gerektirir.</p>
+                            <span class="info-tag">Kanıta Dayalı AI</span>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-card-icon">🔒</div>
+                            <h4>Veri Güvenilirliği İlkemiz</h4>
+                            <p><strong>Ne YAPILMAZ:</strong> Trafik hacmi tahmini yapılmaz. Reklam harcaması tahmini yapılmaz. Dönüşüm oranı veya drop-off tahmini yapılmaz. Rastgele veya varsayıma dayalı hiçbir sayı üretilmez. Tüm veriler ya Google API'den ya da doğrudan HTML taramasından gelir ve kaynağı raporda belirtilir.</p>
+                            <span class="info-tag">Sıfır Tahmin Politikası</span>
+                        </div>
+                    </div>
                 </div>
             </section>
 
-            <!-- Dashboard View -->
+            <!-- Pano -->
             <section id="view-dashboard" class="view">
                 <div class="dashboard-header">
-                    <h2>Comparative Intelligence Hub</h2>
+                    <h2>Karşılaştırmalı İstihbarat Merkezi</h2>
+                    <div class="dashboard-actions">
+                        <button id="export-pdf" class="btn-icon" title="PDF olarak dışa aktar">📄 PDF</button>
+                        <button id="export-csv" class="btn-icon" title="CSV olarak dışa aktar">📊 CSV</button>
+                    </div>
+                </div>
+                <div class="tabs-wrapper">
                     <div class="tabs">
-                        <button class="tab-btn active" data-tab="overview">Overview</button>
-                        <button class="tab-btn" data-tab="ux">UX Analysis</button>
-                        <button class="tab-btn" data-tab="cx">CX Metrics</button>
-                        <button class="tab-btn" data-tab="funnel">Funnel Sync</button>
-                        <button class="tab-btn" data-tab="marketing">Marketing</button>
-                        <button class="tab-btn" data-tab="roadmap" style="color: var(--accent); border: 1px solid var(--accent)">Fix Roadmap</button>
+                        <button class="tab-btn active" data-tab="overview">Genel Bakış</button>
+                        <button class="tab-btn" data-tab="compare">Karşılaştır</button>
+                        <button class="tab-btn" data-tab="ux">UX Analizi</button>
+                        <button class="tab-btn" data-tab="cx">CX Metrikleri</button>
+                        <button class="tab-btn" data-tab="funnel">Huni Analizi</button>
+                        <button class="tab-btn" data-tab="marketing">Pazarlama</button>
+                        <button class="tab-btn" data-tab="strategy" style="color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.3)">Stratejik SWOT</button>
+                        <button class="tab-btn tab-accent" data-tab="roadmap">Yol Haritası</button>
                     </div>
                 </div>
                 <div id="dashboard-results" class="results-grid">
-                    <!-- Cards will render here -->
+                    <!-- Kartlar burada oluşturulacak -->
                 </div>
-                
+
+                <div id="view-strategy" class="view">
+                    <div class="dashboard-header">
+                        <h2>Stratejik SWOT ve Boşluk Analizi</h2>
+                        <p>Yapay zeka tarafından oluşturulan pazardaki konumunuz ve rakiplerle aranızdaki farklar.</p>
+                    </div>
+                    <div id="strategy-content" class="results-grid">
+                        <!-- SWOT cards will be injected here -->
+                    </div>
+                </div>
+
                 <div id="action-roadmap" class="roadmap-container glass-card hidden">
                     <div class="roadmap-header">
-                        <h3>Diagnostic Action Roadmap</h3>
-                        <p>Strategic sequence to outperform competitors and fix conversion leaks.</p>
+                        <h3>Tanısal Aksiyon Yol Haritası</h3>
+                        <p>Rakipleri geçmek ve dönüşüm kayıplarını onarmak için stratejik sıralama.</p>
                     </div>
                     <div id="roadmap-items" class="roadmap-grid">
-                        <!-- Action items will render here -->
+                        <!-- Aksiyon öğeleri burada oluşturulacak -->
                     </div>
                 </div>
             </section>
 
-            <!-- Settings View -->
+            <!-- Geçmiş -->
+            <section id="view-history" class="view">
+                <div class="history-container">
+                    <div class="history-header">
+                        <h2>Analiz Geçmişi</h2>
+                        <button id="clear-history" class="btn-secondary btn-danger">Tümünü Temizle</button>
+                    </div>
+                    <div id="history-list" class="history-list">
+                        <!-- Geçmiş öğeleri burada oluşturulacak -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Ayarlar -->
             <section id="view-settings" class="view">
                 <div class="settings-container glass-card">
-                    <h3>API Configuration</h3>
-                    <p>Configure your AI provider to enable deep-dive intelligence.</p>
+                    <h3>Yapay Zeka Yapılandırması</h3>
+                    <p>Derin istihbarat analizi için yapay zeka sağlayıcınızı yapılandırın.</p>
                     <div class="input-group">
-                        <label>AI Provider Endpoint</label>
+                        <label>Yapay Zeka Sağlayıcısı</label>
+                        <select id="ai-provider" class="glass-input glass-select">
+                            <option value="openai">OpenAI (GPT-4o)</option>
+                            <option value="anthropic">Anthropic (Claude)</option>
+                            <option value="google">Google (Gemini)</option>
+                            <option value="custom">Özel Uç Nokta</option>
+                        </select>
+                    </div>
+                    <div class="input-group" id="custom-endpoint-group">
+                        <label>Özel API Uç Noktası</label>
                         <input type="text" id="api-endpoint" placeholder="https://api.openai.com/v1/chat/completions" class="glass-input">
                     </div>
                     <div class="input-group">
-                        <label>API Key</label>
-                        <input type="password" id="api-key" placeholder="sk-..." class="glass-input">
+                        <label>API Anahtarı</label>
+                        <div class="api-key-group">
+                            <input type="password" id="api-key" placeholder="sk-..." class="glass-input">
+                            <button id="toggle-key-visibility" class="btn-icon-sm" title="Göster/Gizle">👁</button>
+                        </div>
                     </div>
-                    <button id="save-settings" class="btn-secondary">Save Configuration</button>
+                    <div class="input-group">
+                        <label>Model</label>
+                        <input type="text" id="model-name" placeholder="gpt-4o" class="glass-input">
+                        <span class="input-hint">Sağlayıcıya göre otomatik ayarlanır veya manuel değiştirin</span>
+                    </div>
+                    <button id="save-settings" class="btn-secondary">Yapılandırmayı Kaydet</button>
+                    <div id="settings-status" class="settings-status"></div>
+                </div>
+
+                <div class="settings-container glass-card" style="margin-top: 2rem;">
+                    <h3>PageSpeed API Anahtarı (İsteğe Bağlı)</h3>
+                    <p>Günlük kota sınırını aşmamak için kendi ücretsiz Google PageSpeed API anahtarınızı ekleyebilirsiniz.</p>
+                    <div class="input-group">
+                        <label>PageSpeed API Key</label>
+                        <input type="text" id="pagespeed-key" placeholder="AIza..." class="glass-input">
+                        <span class="input-hint"><a href="https://developers.google.com/speed/docs/insights/v5/get-started" target="_blank" style="color: var(--accent);">Ücretsiz anahtar almak için tıklayın</a> — Google Cloud Console'dan alınır</span>
+                    </div>
+                    <button id="save-pagespeed-key" class="btn-secondary">Kaydet</button>
                 </div>
             </section>
         </main>
 
-        <!-- Notification Toast -->
+        <!-- Bildirim Toast -->
         <div id="toast" class="toast hidden"></div>
     </div>
     <script src="app.js"></script>
